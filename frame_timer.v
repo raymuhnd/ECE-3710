@@ -3,12 +3,14 @@ module frame_timer (
     input  wire        clk,        // 50 MHz CPU clock
     input  wire        rst_n,
     input  wire        vga_vs,     // From vga_controller
+    input  wire        frame_clr,
     output reg  [15:0] frame_cnt,
     output reg         frame_tick  // High for one CPU cycle per counted frame
 );
 
     reg vs_meta, vs_sync, vs_prev;
-
+    wire vs_fall = vs_prev && !vs_sync;
+    
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             // Require an observed high before counting a falling edge.
@@ -22,8 +24,11 @@ module frame_timer (
             vs_sync <= vs_meta;
             vs_prev <= vs_sync;
 
-            frame_tick <= vs_prev && !vs_sync;
-            if (vs_prev && !vs_sync)
+            frame_tick <= vs_fall;
+
+            if (frame_clr)
+                frame_cnt <= 16'd0;
+            else if (vs_fall)
                 frame_cnt <= frame_cnt + 16'd1;
         end
     end
