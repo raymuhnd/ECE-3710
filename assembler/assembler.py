@@ -414,7 +414,7 @@ for entry in parsed_lines:
     for offset, word in enumerate(words):
         word_address = address + offset
 
-        if not 0 <= word_address < 1024:
+        if not 0 <= word_address < 0x8000:
             raise ValueError(f"Address outside RAM: {word_address}")
 
         if word_address in memory:
