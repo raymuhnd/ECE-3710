@@ -28,6 +28,7 @@ module mmio_bus(
   output [3:0]  kb_clr,
   output        commit,
   output        spr_we,
+  output        frame_clr,
   output [7:0]  spr_waddr,
   output [15:0] spr_wdata,
   output reg [15:0] score,
@@ -44,6 +45,7 @@ module mmio_bus(
 
   assign kb_clr    = (wr && a == 12'h004) ? wdata[3:0] : 4'b0000;
   assign commit    = wr && (a == 12'h0FF);
+  assign frame_clr = wr && (a == 12'h000);
   assign spr_we    = wr && (a >= 12'h010) && (a <= 12'h0EF);
   assign spr_waddr = a[7:0];
   assign spr_wdata = wdata;
