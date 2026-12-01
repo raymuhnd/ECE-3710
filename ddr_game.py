@@ -28,6 +28,7 @@ LEFT, DOWN, UP, RIGHT = range(4)
 LANE_NAMES = ("LEFT", "DOWN", "UP", "RIGHT")
 HIT_WINDOW_MS = 150
 POINTS_PER_HIT = 100
+GHOST_PENALTY = 50
 
 # Each pair is (target time in milliseconds, direction).
 # A simultaneous pair in different lanes is allowed; hold notes are not used.
@@ -81,6 +82,7 @@ class DDRGame:
     def reset(self):
         self.status = ["PENDING"] * len(self.chart)
         self.state = "READY"
+        self.ghosts = 0
         self.score = self.hits = self.misses = 0
         self.combo = self.max_combo = 0
         self.elapsed_ms = 0
@@ -142,9 +144,14 @@ class DDRGame:
                 judgments.append(Judgment("HIT", i, elapsed_ms - note_ms))
                 if self.remaining == 0:
                     self.state = "FINISHED"
-                break
-        return judgments
+                return judgments
+        
 
+        self.ghosts += 1
+        self.combo = 0
+        self.score = max(0, self.score - GHOST_PENALTY)
+        judgments.append(Judgment("GHOST", -1, 0))
+        return judgments
 
 def run_window():
     """Small display/input adapter. No third-party Python packages needed."""
