@@ -15,6 +15,8 @@
 ;   0xF005-0xF008 KB_TS0-3
 ;   0xF00A AUDIO (write): bit0 pass LINE IN to speaker, bit1 play start sound, bit2 arm music detector
 ;   0xF00B STATUS (read): bit0 = song has started on LINE IN, bit1 = SW1 up (debug start)
+;   0x1000-0x1FFF  LEVELS: level n at 0x1000 + n*0x400, same layout as the 0x800 window
+;   0xF00C LEVEL (read): SW8:SW7, copied into 0x800 at round start
 ;
 ; Registers:  r0 = 0 always.  r1 now, r2 expire index, r3/r12/r13 loop variables
 ;   (kept by every subroutine which change r4-r11 and r15). r14 = return address (CALL label / JUC r14).
@@ -445,6 +447,25 @@ wait_key:
         STOR r7, r10
         LUI 0xF0, r10
         LOAD r12, r10           ; r12 = frame of the key press (for the 30 s timeout)
+        ; copy the selected level (SW8:SW7) into the 0x800 window
+        LUI 0xF0, r10
+        ORI 0x0C, r10
+        LOAD r5, r10
+        ANDI 3, r5
+        LSHI 8, r5
+        LSHI 2, r5              ; level * 0x400
+        LUI 0x10, r6
+        ADD r5, r6              ; r6 = source = 0x1000 + level*0x400
+        LUI 0x08, r7            ; r7 = destination = 0x800
+        LI 1024, r8             ; 0x400 words
+copy_level:
+        LOAD r9, r6
+        STOR r9, r7
+        ADDI 1, r6
+        ADDI 1, r7
+        SUBI 1, r8
+        CMPI 0, r8
+        BNE copy_level
         LI LEVEL_N, r10         ; read the selected level's note count and end frame
         LOAD r7, r10
         LI N_NOTES_V, r9
