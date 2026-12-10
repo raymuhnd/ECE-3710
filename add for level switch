@@ -1,0 +1,4 @@
+set_location_assignment PIN_AC9 -to level_sw[0]
+set_location_assignment PIN_AD10 -to level_sw[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to level_sw[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to level_sw[1]
