@@ -5,7 +5,8 @@
 // Reads are registered so MMIO latency equals BRAM latency. Unmapped reads return 0.
 // Map: F000 FRAME_CNT | F001 STATUS[0]=OVERRUN | F002 KB_STATE[3:0]
 //      F003 KB_STICKY: [3:0]=sticky, [7:4]=lost | F004 KB_CLR (write-1-to-clear)
-//      F005..F008 KB_TS0..3 | F009 KB_LASTCODE | F010..F0EF sprite regs (write-only, decoded by video)
+//      F005..F008 KB_TS0..3 | F009 KB_LASTCODE | F00B STATUS: [0]=music started, [1]=SW1 up (debug start)
+//      F010..F0EF sprite regs (write-only, decoded by video)
 //      F0F0 SCORE (rw) | F0F1 DEBUG (rw) | F0FF COMMIT (write strobe)
 module mmio_bus(
   input         clk,
@@ -21,6 +22,9 @@ module mmio_bus(
   input  [3:0]  kb_lost,
   input  [15:0] kb_ts0, kb_ts1, kb_ts2, kb_ts3,
   input  [7:0]  kb_lastcode,
+  input         audio_started,
+  input         sw1_up,
+  input  [1:0]  level_sw,
   output [15:0] rdata,
   output [14:0] bram_addr,
   output [15:0] bram_wdata,
@@ -70,6 +74,8 @@ module mmio_bus(
       12'h007: mmio_rd = kb_ts2;
       12'h008: mmio_rd = kb_ts3;
       12'h009: mmio_rd = {8'b0, kb_lastcode};
+      12'h00B: mmio_rd = {14'b0, sw1_up, audio_started};
+      12'h00C: mmio_rd = {14'b0, level_sw};
       12'h0F0: mmio_rd = score;
       12'h0F1: mmio_rd = debug;
       default: mmio_rd = 16'h0000; 
