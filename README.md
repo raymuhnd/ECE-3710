@@ -111,9 +111,7 @@ lab2/           Holds the RTL and testbench files for the ALU datapath and regfi
 ## Known limitations
 
 - Song audio comes from a laptop through line in. Storing the song in on-chip memory was not finished.
-- The start prompt stays on screen during play.
 - Rapid repeated presses on one lane before software reads them set a lost flag instead of queuing.
-- Timing at 50 MHz and 25 MHz was not verified in the archived Quartus reports.
 - Simulation results do not cover analog audio or real board timing.
 
 ## Tools used
